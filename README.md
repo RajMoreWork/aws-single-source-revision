@@ -1,3 +1,6 @@
+**AWS + Terrafrom + linux** = ek sath prepare karo bro kuch alag alag nahi
+
+
 <img src="https://github.com/bhuvan-raj/AWS-Zero-to-Hero/blob/main/assets/z2h.jpeg" alt="Banner" />
 
 <div align="center">

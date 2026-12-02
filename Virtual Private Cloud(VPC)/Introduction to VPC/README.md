@@ -1,137 +1,36 @@
-# AWS VPC
-<img src="https://github.com/bhuvan-raj/AWS-Zero-to-Hero/blob/main/assets/vpc.png" alt="Banner" />
+# **AWS VPC – AWS SAA + Interview Questions + Quick Revision + Easy Understanding**
 
-## What is a VPC?
-
-A **Virtual Private Cloud (VPC)** is a **logically isolated virtual network** within the AWS cloud where you can launch and manage AWS resources securely.
-
-A VPC allows you to define:
-
-* Your own IP address range
-* Subnets (public and private)
-* Route tables
-* Internet and NAT gateways
-* Network security controls
-
-In simple terms, a VPC is **your private network in AWS**, similar to an on-premises data center network.
-
----
-
-## Why Do We Need a VPC?
-
-A VPC is required to achieve **security, isolation, and network control**.
-
-Key reasons:
-
-* **Network isolation** from other AWS customers
-* **Private IP addressing** for resources
-* **Controlled internet access** (public vs private subnets)
-* **Fine-grained security** using Security Groups and NACLs
-* **High availability** using multiple Availability Zones
-* **Hybrid connectivity** (VPN / Direct Connect with on-premises)
-
-Without a VPC, it is impossible to design secure, scalable, production-ready architectures in AWS.
-
----
-
-## VPC CIDR Block (IP Addressing)
-
-When creating a VPC, you must assign an **IPv4 CIDR block** that defines the IP address range for the VPC.
-
-### Private IPv4 CIDR Ranges Allowed (RFC 1918)
-
-* `10.0.0.0/8`
-* `172.16.0.0/12`
-* `192.168.0.0/16`
-
-### CIDR Mask Bit Range Allowed in AWS VPC
-
-* **Minimum:** `/16`
-* **Maximum:** `/28`
-
-This means:
-
-* Largest VPC: `/16` → 65,536 IP addresses
-* Smallest VPC: `/28` → 16 IP addresses
-
-⚠️ The primary CIDR block **cannot be modified** after VPC creation (only additional CIDRs can be added).
-
----
-
-## Reserved IPs in AWS VPC
-
-AWS reserves **5 IP addresses in every subnet**, and these IPs **cannot be assigned** to resources.
-
-For a subnet CIDR block:
-
-```
-Example: 10.0.1.0/24
-```
-
-| Reserved IP  | Purpose                 |
-| ------------ | ----------------------- |
-| `10.0.1.0`   | Network address         |
-| `10.0.1.1`   | VPC router              |
-| `10.0.1.2`   | AWS DNS                 |
-| `10.0.1.3`   | Reserved for future use |
-| `10.0.1.255` | Broadcast address       |
-
-👉 Even though AWS does not use traditional broadcasting, the last IP is still reserved.
-
----
-
-## What is Default VPC and Its Specifications?
-
-A **Default VPC** is an automatically created VPC by AWS for every region.
-
-### Default VPC Specifications
-
-* **CIDR Block:** `172.31.0.0/16`
-* **Subnets:** One public subnet per Availability Zone
-* **Internet Gateway:** Attached by default
-* **Route Table:** Routes internet traffic to IGW
-* **Security Group:** Default SG allows inbound traffic from itself
-* **NACL:** Default NACL allows all inbound and outbound traffic
-* **Public IP:** EC2 instances get public IP by default
-
-## Components automatically created when we create a VPC
-
-When you create a Virtual Private Cloud (VPC) in AWS, it doesn't just create an empty shell. To ensure the network is functional and manageable from the start, AWS automatically provisions several "default" components.
-
-## 1. Default Route Table
-
-Every VPC must have a route table to direct network traffic. Upon creation, AWS generates a **Main Route Table**.
-
-* **Purpose:** It acts as the default routing logic for any subnet you create later that isn't explicitly associated with a different route table.
-* **Initial Rule:** It comes with a single "local" route that allows communication between all resources within the VPC CIDR block.
-
-## 2. Default Network ACL (NACL)
-
-A Network Access Control List (NACL) is an optional layer of security for your VPC that acts as a firewall for controlling traffic in and out of one or more subnets.
-
-* **Default Behavior:** Unlike custom NACLs which deny all traffic by default, the **Default NACL** is configured to **allow all inbound and outbound traffic**.
-* **Scope:** It is automatically applied to any new subnet you create unless you specify otherwise.
-
-## 3. Default Security Group
-
-A security group acts as a virtual firewall for your instances (at the ENI level).
-
-* **Inbound Rules:** It allows all traffic from resources that are assigned to the **same security group**.
-* **Outbound Rules:** It allows all outbound traffic to any destination.
-* **Note:** If you launch an instance and don't specify a security group, this default one is automatically attached to it.
-
-## 4. Main DHCP Options Set
-
-To ensure your instances can communicate over the network using domain names, AWS creates and associates a DHCP (Dynamic Host Configuration Protocol) options set.
-
-* **Function:** This provides instances with configurations like domain name servers (AmazonProvidedDNS), domain names, and NTP servers.
-
----
-
-### What is NOT created automatically?
-
-It is just as important to know what you have to build yourself. When you create a VPC via the API or "VPC Only" console option, the following are **missing**:
-
-* **Subnets:** You must define your own public or private subnets.
-* **Internet Gateway (IGW):** Your VPC has no internet access by default.
-* **NAT Gateways:** Required if you want private subnets to reach the internet.
+- **VPC:** A logically isolated virtual network in AWS where you launch and manage resources securely.
+- **Why VPC?** Provides network isolation, private IP addressing, security, controlled internet access, high availability, and hybrid connectivity.
+- **VPC CIDR:** Defines the IP address range available inside a VPC.
+- **Private IPv4 CIDR (RFC 1918):** `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`.
+- **AWS VPC CIDR Range:** IPv4 primary CIDR supports `/16` (largest) to `/28` (smallest).
+- **Largest VPC:** `/16` = 65,536 total IP addresses.
+- **Smallest VPC:** `/28` = 16 total IP addresses.
+- **Primary CIDR:** Cannot be modified or removed after VPC creation, but additional CIDR blocks can be added.
+- **Reserved IPs:** AWS reserves 5 IP addresses in every subnet, making them unavailable for resource assignment.
+- **First Reserved IP:** Network address (`10.0.1.0`).
+- **Second Reserved IP:** VPC router (`10.0.1.1`).
+- **Third Reserved IP:** Amazon DNS (`10.0.1.2`).
+- **Fourth Reserved IP:** Reserved for future use (`10.0.1.3`).
+- **Last Reserved IP:** Network broadcast address (`10.0.1.255`), although AWS does not support traditional broadcasting.
+- **Default VPC:** An automatically created VPC in each AWS Region.
+- **Default VPC CIDR:** `172.31.0.0/16`.
+- **Default Subnets:** AWS creates one default subnet in each Availability Zone.
+- **Default VPC Internet Gateway:** Automatically attached to provide internet connectivity.
+- **Default VPC Route Table:** Contains a local route and a default internet route (`0.0.0.0/0`) pointing to the IGW.
+- **Default Security Group:** Allows inbound traffic from resources associated with the same security group and allows all outbound traffic.
+- **Default NACL:** Allows all inbound and outbound traffic.
+- **Default Public IP:** EC2 instances launched in default subnets receive public IPv4 addresses by default, unless disabled.
+- **Main Route Table:** Automatically created with every VPC and used by subnets without an explicit route table association.
+- **Local Route:** Automatically allows communication between resources within the VPC CIDR.
+- **Default NACL:** Automatically created with every VPC and allows all inbound and outbound traffic.
+- **Custom NACL:** Denies all inbound and outbound traffic by default until allow rules are added.
+- **NACL Association:** Every subnet is associated with exactly one NACL at a time; new subnets use the default NACL unless changed.
+- **Default Security Group:** Automatically created with every VPC and acts as a virtual firewall at the network interface (ENI) level.
+- **DHCP Options Set:** Automatically created and associated with the VPC to provide network settings such as DNS servers, domain names, and NTP servers.
+- **AmazonProvidedDNS:** AWS-provided DNS service that helps EC2 instances resolve domain names.
+- **Components NOT Automatically Created in a Custom VPC:** Subnets, Internet Gateway, and NAT Gateway must be created separately.
+- **Subnet:** A smaller IP address range inside a VPC that exists within one Availability Zone.
+- **Public Subnet:** A subnet whose associated route table has a route to an Internet Gateway.
+- **Private Subnet:** A subnet without a direct route to an Internet Gateway; it can access the internet through a NAT Gateway if configured.
